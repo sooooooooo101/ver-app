@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Supabase__list_organizations",
+      "mcp__claude_ai_Supabase__list_projects",
+      "mcp__claude_ai_Supabase__get_project_url",
+      "mcp__claude_ai_Supabase__get_publishable_keys",
+      "Bash(npx create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --no-turbopack)",
+      "Read(//Users/kobayashisoshi/Desktop/**)",
+      "Bash(npx create-next-app@latest ver-temp --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --no-turbopack --yes)",
+      "Bash(cp -r /Users/kobayashisoshi/Desktop/ver-temp/. /Users/kobayashisoshi/Desktop/VER/)",
+      "Bash(rm -rf /Users/kobayashisoshi/Desktop/ver-temp)",
+      "Bash(npx shadcn@latest init --defaults)"
+    ]
+  }
+}
