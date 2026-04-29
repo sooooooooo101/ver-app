@@ -1,0 +1,219 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ===== NextAuth.js (Auth.js v5) 標準モデル =====
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  accounts      Account[]
+  sessions      Session[]
+  logs          ActionLog[]
+  emailItems    EmailItem[]
+  taskItems     TaskItem[]
+  calendarDrafts CalendarDraft[]
+  actionProposals ActionProposal[]
+  memories      Memory[]
+
+  customPrompt        String?  @db.Text
+  autoCalendarEnabled Boolean  @default(false)
+  pushEnabled         Boolean  @default(false)
+  pushSubscriptions   PushSubscription[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ===== VERアプリ専用モデル =====
+
+model EmailItem {
+  id        String   @id @default(cuid())
+  userId    String
+  messageId String   @unique
+  subject   String
+  sender    String
+  snippet   String   @db.Text
+  body      String?  @db.Text
+  summary        String?  @db.Text
+  priority       Priority @default(MEDIUM)
+  priorityReason String?  @db.Text
+  status         EmailStatus @default(UNREAD)
+  createdAt DateTime @default(now())
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks           TaskItem[]
+  calendarDrafts  CalendarDraft[]
+  actionProposals ActionProposal[]
+}
+
+model TaskItem {
+  id            String     @id @default(cuid())
+  userId        String
+  title           String
+  deadline        DateTime?
+  priority        Priority   @default(MEDIUM)
+  extractedReason String?    @db.Text
+  sourceEmailId   String?
+  status        TaskStatus @default(TODO)
+  createdAt     DateTime   @default(now())
+
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceEmail EmailItem? @relation(fields: [sourceEmailId], references: [id])
+}
+
+model CalendarDraft {
+  id            String              @id @default(cuid())
+  userId        String
+  title         String
+  startTime     DateTime
+  endTime       DateTime
+  attendees     String?
+  description   String?             @db.Text
+  sourceEmailId String?
+  status        CalendarDraftStatus @default(DRAFT)
+  createdAt     DateTime            @default(now())
+
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceEmail EmailItem? @relation(fields: [sourceEmailId], references: [id])
+}
+
+model ActionProposal {
+  id            String         @id @default(cuid())
+  userId        String
+  type          ProposalType
+  status        ProposalStatus @default(PENDING)
+  data          Json
+  sourceEmailId String?
+  createdAt     DateTime       @default(now())
+
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sourceEmail EmailItem? @relation(fields: [sourceEmailId], references: [id])
+}
+
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  keys      Json
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Memory {
+  id        String   @id @default(cuid())
+  userId    String
+  content   String   @db.Text
+  embedding Unsupported("vector(1024)")
+  metadata  Json?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model ActionLog {
+  id          String   @id @default(cuid())
+  userId      String
+  action      String
+  description String   @db.Text
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ===== Enums =====
+
+enum Priority {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum EmailStatus {
+  UNREAD
+  PROCESSED
+  REPLIED
+}
+
+enum TaskStatus {
+  TODO
+  DONE
+}
+
+enum CalendarDraftStatus {
+  DRAFT
+  APPROVED
+  REJECTED
+  REGISTERED
+}
+
+enum ProposalType {
+  EMAIL_REPLY
+  CREATE_TASK
+  REGISTER_CALENDAR
+}
+
+enum ProposalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model DeletionLog {
+  id        String       @id @default(cuid())
+  userId    String       
+  type      DeletionType
+  details   Json?        
+  createdAt DateTime     @default(now())
+}
+
+enum DeletionType {
+  DATA_ONLY
+  ACCOUNT
+}
