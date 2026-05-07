@@ -39,3 +39,37 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
+
+# Claude Code task and instruction files
+CLAUDE_*.md
+AGENTS.md
+implementation_plan.md
+stitch_reactcode
+
+# Deploy logs (may contain sensitive info)
+deploy.log
+vercel-deploy.log
+vercel-deploy.pid
+vercel_deploy_log*.txt
+
+# Cloudflare Workers (not used, project deploys to Vercel)
+.wrangler/
+.open-next/
+wrangler.toml
+open-next.config.ts
+
+# Scratch directory for experimental code
+scratch/
+
+# Local agent settings
+.agents/
+.claude/
+
+# Temporary or unidentified files
+*.backup_*
+
+# Database SQL files (handled manually in Supabase)
+enable_rls.sql
+secure_rls.ts

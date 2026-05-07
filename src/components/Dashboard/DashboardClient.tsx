@@ -225,6 +225,7 @@ export function DashboardClient({
   const [pushEnabled, setPushEnabled] = useState(initialPushEnabled ?? false);
   const [isDeletingData, setIsDeletingData] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
+  const [confirmDeleteType, setConfirmDeleteType] = useState<"data" | "account" | null>(null);
 
   // Chat state
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -1067,30 +1068,40 @@ export function DashboardClient({
 
             <div className="space-y-3 pt-2">
               <p className="text-[10px] font-bold uppercase tracking-widest text-red-400">データ管理</p>
-              <div className="flex gap-3">
-                <button 
-                  onClick={() => {
-                    if (confirm("すべてのデータが削除されます。よろしいですか？")) {
-                      handleDeleteData();
-                    }
-                  }} 
-                  disabled={isDeletingData || isDeletingAccount}
-                  className="flex-1 h-10 rounded-xl bg-white/5 border border-white/10 text-on-surface font-medium text-xs hover:bg-white/10 transition-colors disabled:opacity-50"
-                >
-                  {isDeletingData ? "削除中..." : "データの初期化"}
-                </button>
-                <button 
-                  onClick={() => {
-                    if (confirm("Googleとの連携も解除され、復元できません。本当によろしいですか？")) {
-                      handleDeleteAccount();
-                    }
-                  }} 
-                  disabled={isDeletingData || isDeletingAccount}
-                  className="flex-1 h-10 rounded-xl bg-red-500/20 border border-red-500/30 text-red-300 font-bold text-xs hover:bg-red-500/30 transition-colors disabled:opacity-50"
-                >
-                  {isDeletingAccount ? "削除中..." : "退会"}
-                </button>
-              </div>
+              {confirmDeleteType === "data" ? (
+                <div className="bg-red-500/10 p-4 rounded-xl border border-red-500/20 space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
+                  <p className="text-xs text-red-200">すべてのデータが削除されます。本当によろしいですか？</p>
+                  <div className="flex gap-3">
+                    <button onClick={() => setConfirmDeleteType(null)} className="flex-1 h-10 rounded-xl bg-white/5 text-xs text-on-surface-variant hover:bg-white/10">キャンセル</button>
+                    <button onClick={() => { setConfirmDeleteType(null); handleDeleteData(); }} className="flex-1 h-10 rounded-xl bg-red-500/20 text-xs text-red-300 font-bold hover:bg-red-500/30">実行する</button>
+                  </div>
+                </div>
+              ) : confirmDeleteType === "account" ? (
+                <div className="bg-red-500/10 p-4 rounded-xl border border-red-500/20 space-y-3 animate-in fade-in slide-in-from-bottom-2 duration-200">
+                  <p className="text-xs text-red-200">Google連携も解除され復元できません。本当によろしいですか？</p>
+                  <div className="flex gap-3">
+                    <button onClick={() => setConfirmDeleteType(null)} className="flex-1 h-10 rounded-xl bg-white/5 text-xs text-on-surface-variant hover:bg-white/10">キャンセル</button>
+                    <button onClick={() => { setConfirmDeleteType(null); handleDeleteAccount(); }} className="flex-1 h-10 rounded-xl bg-red-500/20 text-xs text-red-300 font-bold hover:bg-red-500/30">実行する</button>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex gap-3">
+                  <button 
+                    onClick={() => setConfirmDeleteType("data")} 
+                    disabled={isDeletingData || isDeletingAccount}
+                    className="flex-1 h-10 rounded-xl bg-white/5 border border-white/10 text-on-surface font-medium text-xs hover:bg-white/10 transition-colors disabled:opacity-50"
+                  >
+                    {isDeletingData ? "削除中..." : "データの初期化"}
+                  </button>
+                  <button 
+                    onClick={() => setConfirmDeleteType("account")} 
+                    disabled={isDeletingData || isDeletingAccount}
+                    className="flex-1 h-10 rounded-xl bg-red-500/20 border border-red-500/30 text-red-300 font-bold text-xs hover:bg-red-500/30 transition-colors disabled:opacity-50"
+                  >
+                    {isDeletingAccount ? "削除中..." : "退会"}
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="flex gap-3">

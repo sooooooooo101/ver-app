@@ -216,4 +216,13 @@ model DeletionLog {
 enum DeletionType {
   DATA_ONLY
   ACCOUNT
+  TTL_AUTO
+}
+
+model NotificationLog {
+  id               String   @id @default(cuid())
+  userId           String
+  notificationType String
+  targetTable      String
+  sentAt           DateTime @default(now())
 }

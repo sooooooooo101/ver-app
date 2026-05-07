@@ -1,0 +1,16 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/sync",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/ttl-cleanup",
+      "schedule": "0 18 * * *"
+    },
+    {
+      "path": "/api/cron/ttl-notify",
+      "schedule": "0 9 * * *"
+    }
+  ]
+}

@@ -46,7 +46,27 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  
+  --color-surface-dim: #131313;
+  --color-on-background: #e5e2e1;
+  --color-surface-container-low: #1c1b1b;
+  --color-surface-container-high: #2a2a2a;
+  --color-surface-container: #201f1f;
+  --color-error-container: #93000a;
+  --color-on-error-container: #ffdad6;
+  --color-on-surface: #e5e2e1;
+  --color-on-surface-variant: #c4c5d9;
+  --color-outline-variant: #434656;
+  --color-primary: #b8c3ff;
+  --color-secondary: #d8b9ff;
 }
+
+@layer utilities {
+  .glass {
+    @apply bg-white/5 backdrop-blur-md border border-white/10;
+  }
+}
+
 
 :root {
   --background: oklch(1 0 0);
