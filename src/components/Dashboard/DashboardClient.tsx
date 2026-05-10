@@ -159,7 +159,7 @@ const ChatInputForm = memo(function ChatInputForm({
       </div>
       <input
         className="bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-on-surface-variant/40 w-full font-medium text-sm"
-        placeholder={isChatting ? "ver COOが考えています..." : "今日は何を整理しましょうか？"}
+        placeholder={isChatting ? "VERが考えています..." : "今日は何を整理しましょうか？"}
         type="text"
         value={chatInput}
         onChange={(e) => setChatInput(e.target.value)}
@@ -238,7 +238,7 @@ export function DashboardClient({
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("ver_CHAT_HISTORY");
+      const saved = localStorage.getItem("VER_CHAT_HISTORY");
       if (saved) {
         const parsed: ChatMessage[] = JSON.parse(saved);
         if (Array.isArray(parsed)) setChatMessages(parsed);
@@ -255,7 +255,7 @@ export function DashboardClient({
     }
     // Debounce localStorage write to avoid blocking the main thread on every streaming chunk
     const timer = setTimeout(() => {
-      localStorage.setItem("ver_CHAT_HISTORY", JSON.stringify(chatMessages));
+      localStorage.setItem("VER_CHAT_HISTORY", JSON.stringify(chatMessages));
     }, 400);
     return () => clearTimeout(timer);
   }, [chatMessages]);
@@ -368,7 +368,7 @@ export function DashboardClient({
     startTransition(() => {
       setChatMessages([]);
     });
-    localStorage.removeItem("ver_CHAT_HISTORY");
+    localStorage.removeItem("VER_CHAT_HISTORY");
   };
 
   const handleSavePrompt = async () => {
@@ -676,7 +676,7 @@ export function DashboardClient({
           <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
             <span className="text-on-primary font-black text-xs tracking-tighter">V</span>
           </div>
-          <h1 className="text-xl font-bold tracking-tighter text-[#B8C3FF]">ver COO</h1>
+          <h1 className="text-xl font-bold tracking-tighter text-[#B8C3FF]">VER</h1>
         </div>
         <div className="flex items-center gap-3">
           <div className="hidden sm:flex flex-col items-end">
@@ -978,7 +978,7 @@ export function DashboardClient({
                 <p className="text-sm font-medium text-on-surface">
                   {emails.length > 0
                     ? "処理待ちのAI提案はありません。Gmailを同期すると新しい提案が生成されます。"
-                    : "ver COOへようこそ。上のチャット欄でver COOに話しかけるか、同期ボタンでGmailを取得してください。"}
+                    : "VERへようこそ。上のチャット欄でVERに話しかけるか、同期ボタンでGmailを取得してください。"}
                 </p>
                 <button onClick={handleSync} disabled={isSyncing} className="h-11 px-6 rounded-xl bg-gradient-to-r from-primary to-secondary text-[#002388] font-bold text-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-50">
                   {isSyncing ? "同期中..." : "今すぐ同期する"}
@@ -1027,7 +1027,7 @@ export function DashboardClient({
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setShowSettings(false)}>
           <div className="glass rounded-3xl p-8 w-full max-w-md space-y-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-on-surface tracking-tight">ver COO 設定</h2>
+              <h2 className="text-lg font-bold text-on-surface tracking-tight">VER 設定</h2>
               <button onClick={() => setShowSettings(false)} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors">
                 <span className="material-symbols-outlined text-on-surface-variant text-sm">close</span>
               </button>
@@ -1057,7 +1057,7 @@ export function DashboardClient({
 
             <div className="space-y-3">
               <p className="text-[10px] font-bold uppercase tracking-widest text-primary">AIへの追加指示</p>
-              <p className="text-xs text-on-surface-variant leading-relaxed">ver COOの振る舞いや返答スタイルに関する追加の指示を入力してください。空白にするとデフォルトの動作になります。</p>
+              <p className="text-xs text-on-surface-variant leading-relaxed">VERの振る舞いや返答スタイルに関する追加の指示を入力してください。空白にするとデフォルトの動作になります。</p>
               <textarea
                 className="w-full h-28 bg-white/5 border border-white/10 rounded-2xl p-4 text-sm text-on-surface placeholder:text-on-surface-variant/40 resize-none focus:outline-none focus:border-primary/50 transition-colors"
                 placeholder="例：返答は必ず3行以内にまとめてください。常にタスクの優先度を最初に確認してください。"

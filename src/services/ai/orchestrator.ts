@@ -12,7 +12,7 @@ async function callOpenRouter(model: string, messages: { role: string; content: 
       "Content-Type": "application/json",
       "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY?.trim()}`,
       "HTTP-Referer": "https://ver-eight-plum.vercel.app",
-      "X-Title": "ver",
+      "X-Title": "VER",
     },
     body: JSON.stringify({
       model,
@@ -351,7 +351,7 @@ export async function generatePlan(prompt: string): Promise<{ markdown: string; 
         "Content-Type": "application/json",
         "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY?.trim()}`,
       "HTTP-Referer": "https://ver-eight-plum.vercel.app",
-      "X-Title": "ver",
+      "X-Title": "VER",
       },
       body: JSON.stringify({
         model: LLM_PLANNER,

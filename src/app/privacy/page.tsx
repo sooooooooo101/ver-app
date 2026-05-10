@@ -1,8 +1,8 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "プライバシーポリシー - ver",
-  description: "ver のプライバシーポリシー(個人情報の取扱いについて)",
+  title: "プライバシーポリシー - VER",
+  description: "VER のプライバシーポリシー(個人情報の取扱いについて)",
 };
 
 const LAST_UPDATED = "2026年5月8日";
@@ -18,7 +18,7 @@ export default function PrivacyPolicy() {
           <div className="space-y-4">
             <h1 className="text-3xl font-black text-white tracking-tight leading-tight">
               プライバシーポリシー<br />
-              <span className="text-xl font-bold text-on-surface-variant">Privacy Policy for ver</span>
+              <span className="text-xl font-bold text-on-surface-variant">Privacy Policy for VER</span>
             </h1>
             <p className="text-sm">最終更新日: {LAST_UPDATED}</p>
           </div>
@@ -26,7 +26,7 @@ export default function PrivacyPolicy() {
           <section className="space-y-4">
             <h2 className="text-xl font-bold text-[#b8c3ff] border-b border-white/10 pb-2">第1条 はじめに</h2>
             <p className="leading-relaxed text-sm">
-              本プライバシーポリシー(以下「本ポリシー」)は、ver(以下「本サービス」)を提供する個人事業主(屋号「ver」、以下「当方」)が、本サービスの利用者(以下「ユーザー」)から取得する個人情報の取扱いについて定めるものです。
+              本プライバシーポリシー(以下「本ポリシー」)は、VER(以下「本サービス」)を提供する個人事業主(屋号「VER」、以下「当方」)が、本サービスの利用者(以下「ユーザー」)から取得する個人情報の取扱いについて定めるものです。
             </p>
             <p className="leading-relaxed text-sm">
               本サービスは現在、テスト運用段階(Phase 0)にあり、限定されたテストユーザーのみが利用できます。本ポリシーは、本サービスの設計および運用実態に基づいて作成されており、ユーザーが本サービスを利用する前に必ず本ポリシーをお読みいただき、ご同意いただく必要があります。
@@ -228,8 +228,8 @@ export default function PrivacyPolicy() {
               本ポリシーに関するお問い合わせ、個人情報に関する開示・訂正・削除請求等は、以下の連絡先までご連絡ください。
             </p>
             <ul className="list-none space-y-2 text-sm pl-2">
-              <li><strong>運営者:</strong> ver(屋号)</li>
-              <li><strong>お問い合わせ:</strong> ver お問い合わせ窓口</li>
+              <li><strong>運営者:</strong> VER(屋号)</li>
+              <li><strong>お問い合わせ:</strong> VER お問い合わせ窓口</li>
               <li><strong>メールアドレス:</strong> gajml84460@gmail.com</li>
             </ul>
             <p className="leading-relaxed text-sm mt-2">

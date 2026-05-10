@@ -1,5 +1,5 @@
 export function getTtlWarningEmail(userName: string, tableName: string, count: number, scheduledDeletionDate: string) {
-  const subject = `【ver】データの自動削除予告(7日後)`;
+  const subject = `【VER】データの自動削除予告(7日後)`;
   const text = `${userName}様
 
 verをご利用いただきありがとうございます。
@@ -15,13 +15,13 @@ verをご利用いただきありがとうございます。
 
 本通知は、データの透明性確保のため自動送信しております。
 
-ver 運営事務局`;
+VER 運営事務局`;
 
   return { subject, text };
 }
 
 export function getTtlDeletedEmail(userName: string, tableName: string, count: number, deletionDate: string) {
-  const subject = `【ver】データの自動削除を実行しました`;
+  const subject = `【VER】データの自動削除を実行しました`;
   const text = `${userName}様
 
 本日、保存期間を経過したデータを自動削除いたしました。
@@ -33,7 +33,7 @@ export function getTtlDeletedEmail(userName: string, tableName: string, count: n
 削除されたデータの復元はできません。
 ご質問・ご不明点がございましたら、本メールへご返信ください。
 
-ver 運営事務局`;
+VER 運営事務局`;
 
   return { subject, text };
 }
