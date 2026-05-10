@@ -9,7 +9,7 @@ export default function TermsOfService() {
           <div className="space-y-4">
             <h1 className="text-3xl font-black text-white tracking-tight leading-tight">
               利用規約<br />
-              <span className="text-xl font-bold text-on-surface-variant">Terms of Service for VER COO</span>
+              <span className="text-xl font-bold text-on-surface-variant">Terms of Service for ver COO</span>
             </h1>
             <p className="text-sm">最終更新日: 2026年4月</p>
           </div>
@@ -17,7 +17,7 @@ export default function TermsOfService() {
           <section className="space-y-4">
             <h2 className="text-xl font-bold text-[#b8c3ff] border-b border-white/10 pb-2">1. 本規約の適用</h2>
             <p className="leading-relaxed text-sm">
-              本利用規約（以下「本規約」）は、VER（以下「本アプリ」）を利用するすべてのユーザーに適用されます。本アプリを利用することで、ユーザーは本規約に同意したものとみなします。本規約に同意いただけない場合は、本アプリのご利用をお控えください。
+              本利用規約（以下「本規約」）は、ver（以下「本アプリ」）を利用するすべてのユーザーに適用されます。本アプリを利用することで、ユーザーは本規約に同意したものとみなします。本規約に同意いただけない場合は、本アプリのご利用をお控えください。
             </p>
             <p className="leading-relaxed text-sm">
               本アプリは、Googleアカウントとの連携を通じて、メールの整理・要約・優先度付けおよびGoogleカレンダーへの予定自動登録機能を提供します。

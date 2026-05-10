@@ -229,7 +229,7 @@ export async function GET(request: Request) {
       // プッシュ通知
       if (user.pushEnabled && newProposalSummaries.length > 0 && user.pushSubscriptions.length > 0) {
         const payload = JSON.stringify({
-          title: "VER COO: 新しい通知",
+          title: "ver COO: 新しい通知",
           body: newProposalSummaries.slice(0, 3).join("\n"),
           url: "/",
         });

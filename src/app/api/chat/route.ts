@@ -62,7 +62,7 @@ async function callOpenRouterAPI(messages: OpenRouterMessage[], tools?: object[]
             "Content-Type": "application/json",
             "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY?.trim()}`,
             "HTTP-Referer": "https://ver-eight-plum.vercel.app",
-            "X-Title": "VER",
+            "X-Title": "ver",
         },
         body: JSON.stringify(body),
     });
@@ -92,7 +92,7 @@ async function callOpenRouterAPIStreaming(messages: OpenRouterMessage[]): Promis
             "Content-Type": "application/json",
             "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY?.trim()}`,
             "HTTP-Referer": "https://ver-eight-plum.vercel.app",
-            "X-Title": "VER",
+            "X-Title": "ver",
         },
         body: JSON.stringify(body),
     });
@@ -202,7 +202,7 @@ export async function POST(request: NextRequest) {
         ]);
 
         const nowDate = new Date().toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" });
-        const systemPrompt = `あなたは専属COO「VER」です。現在: ${nowDate}。
+        const systemPrompt = `あなたは専属COO「ver」です。現在: ${nowDate}。
 [予定] ${calendarEvents.map(e => e.title).join(", ")}
 [タスク] ${tasks.map(t => t.title).join(", ")}
 ルール: 日本語で簡潔に。挨拶には挨拶で返し、具体的な指示がある時のみツールを使用してください。`;

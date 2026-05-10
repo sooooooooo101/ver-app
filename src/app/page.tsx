@@ -20,7 +20,7 @@ export default async function Page() {
 
             <div className="space-y-4">
               <h1 className="text-4xl md:text-5xl font-black tracking-tight leading-tight">
-                VER COO
+                ver COO
                 <span className="block text-2xl md:text-3xl font-bold text-[#b8c3ff] mt-2">
                   あなた専属の自律型AI秘書
                 </span>
@@ -56,7 +56,7 @@ export default async function Page() {
         {/* Features Section */}
         <section className="px-6 py-24 max-w-5xl mx-auto">
           <h2 className="text-2xl md:text-3xl font-black text-center mb-16 tracking-tight">
-            VER COO ができること
+            ver COO ができること
           </h2>
           <div className="grid md:grid-cols-3 gap-6">
             <div className="glass rounded-2xl p-8 space-y-4 relative overflow-hidden">
@@ -96,7 +96,7 @@ export default async function Page() {
 
         {/* Footer */}
         <footer className="border-t border-white/10 py-10 px-6 text-center text-[#c4c5d9]">
-          <p className="text-sm mb-4">© 2026 VER. All rights reserved.</p>
+          <p className="text-sm mb-4">© 2026 ver. All rights reserved.</p>
           <div className="flex items-center justify-center gap-6 text-xs">
             <a href="/privacy" className="hover:text-white transition-colors underline underline-offset-4">
               プライバシーポリシー

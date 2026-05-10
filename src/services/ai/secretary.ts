@@ -44,7 +44,7 @@ async function callOpenRouterJSON(prompt: string): Promise<string> {
       "Content-Type": "application/json",
       "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY?.trim()}`,
       "HTTP-Referer": "https://ver-eight-plum.vercel.app",
-      "X-Title": "VER",
+      "X-Title": "ver",
     },
     body: JSON.stringify({
       model: (process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free").trim(),
