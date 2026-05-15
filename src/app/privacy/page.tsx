@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   description: "VER のプライバシーポリシー(個人情報の取扱いについて)",
 };
 
-const LAST_UPDATED = "2026年5月8日";
+const LAST_UPDATED = "2026年5月15日";
 
 export default function PrivacyPolicy() {
   return (
