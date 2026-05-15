@@ -28,6 +28,7 @@ model User {
   autoCalendarEnabled Boolean  @default(false)
   pushEnabled         Boolean  @default(false)
   pushSubscriptions   PushSubscription[]
+  manualTasks         ManualTask[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -225,4 +226,22 @@ model NotificationLog {
   notificationType String
   targetTable      String
   sentAt           DateTime @default(now())
+}
+
+model ManualTask {
+  id          String    @id @default(cuid())
+  userId      String
+  title       String
+  description String?   @db.Text
+  deadline    DateTime?
+  priority    Priority  @default(MEDIUM)
+  source      String    @default("manual")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  completedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([deadline])
 }

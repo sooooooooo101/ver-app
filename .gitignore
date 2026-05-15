@@ -71,5 +71,4 @@ scratch/
 *.backup_*
 
 # Database SQL files (handled manually in Supabase)
-enable_rls.sql
 secure_rls.ts
