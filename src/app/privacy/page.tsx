@@ -171,7 +171,7 @@ export default function PrivacyPolicy() {
 
             <h3 className="text-lg font-bold text-white mt-4">5.4 セキュリティ対策</h3>
             <p className="leading-relaxed text-sm">
-              当方は、Supabaseの Row Level Security (RLS) 機能を使用し、ユーザー単位でデータを論理的に分離しています。これにより、他のユーザーが特定ユーザーのデータにアクセスすることはできません。
+              当方は、アプリケーション層でのユーザー識別子フィルタリングと、データベース層のセキュリティ機能の組み合わせにより、ユーザー単位でデータを論理的に分離しています。これにより、他のユーザーが特定ユーザーのデータにアクセスすることはできません。
             </p>
           </section>
 
