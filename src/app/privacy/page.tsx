@@ -239,7 +239,7 @@ export default function PrivacyPolicy() {
 
           <section className="space-y-4 border-t border-white/10 pt-4">
             <h2 className="text-xl font-bold text-[#b8c3ff] pb-2">附則</h2>
-            <p className="leading-relaxed text-sm">本ポリシーは、2026年5月10日より施行します。</p>
+            <p className="leading-relaxed text-sm">本ポリシーは、2026年5月15日より施行します。</p>
           </section>
 
           <div className="pt-8 text-center">
