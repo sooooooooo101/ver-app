@@ -32,7 +32,7 @@ interface ManualTask {
 }
 
 interface CombinedTask {
-  _source: "gmail" | "manual";
+  _source: "gmail" | "manual" | "notion";
   id: string;
   title: string;
   deadline?: string | Date | null;
@@ -240,6 +240,9 @@ export function DashboardClient({
   const [processingIds, setProcessingIds] = useState<Set<string>>(new Set());
   const [loadingTaskIds, setLoadingTaskIds] = useState<Set<string>>(new Set());
 
+  // Notion tasks state (read-only)
+  const [notionTasks, setNotionTasks] = useState<CombinedTask[]>([]);
+
   // Manual tasks state
   const [manualTasks, setManualTasks] = useState<ManualTask[]>([]);
   const [newTaskTitle, setNewTaskTitle] = useState("");
@@ -305,6 +308,38 @@ export function DashboardClient({
         }
       } catch (e) {
         console.error("Manual task fetch error:", e);
+      }
+    })();
+  }, []);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/integrations/notion/tasks");
+        if (res.ok) {
+          const data = await res.json() as Array<{
+            id: string;
+            title: string;
+            deadline: string | null;
+            createdAt: string;
+            status: "TODO" | "DONE";
+            priority: "HIGH" | "MEDIUM" | "LOW";
+          }>;
+          setNotionTasks(
+            data.map((t) => ({
+              _source: "notion" as const,
+              id: t.id,
+              title: t.title,
+              deadline: t.deadline,
+              createdAt: t.createdAt,
+              status: t.status,
+              priority: t.priority,
+              completedAt: t.status === "DONE" ? t.createdAt : null,
+            }))
+          );
+        }
+      } catch (e) {
+        console.error("Notion task fetch error:", e);
       }
     })();
   }, []);
@@ -830,7 +865,8 @@ export function DashboardClient({
   const highEmailCount = urgentEmails.filter((e: any) => e.priority === "HIGH").length;
 
   const pendingManualCount = manualTasks.filter((t) => !t.completedAt).length;
-  const totalPendingCount = pendingTasks.length + pendingManualCount;
+  const pendingNotionCount = notionTasks.filter((t) => t.status !== "DONE").length;
+  const totalPendingCount = pendingTasks.length + pendingManualCount + pendingNotionCount;
 
   const combinedTasks: CombinedTask[] = [
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -846,6 +882,7 @@ export function DashboardClient({
       priority: t.priority,
       completedAt: t.completedAt,
     })),
+    ...notionTasks,
   ].sort(
     (a, b) =>
       new Date(b.createdAt as string).getTime() -
@@ -1089,25 +1126,32 @@ export function DashboardClient({
                   combinedTasks.map((task) => {
                     const isDone = task.status === "DONE";
                     const isManual = task._source === "manual";
+                    const isNotion = task._source === "notion";
                     return (
                       <div key={`${task._source}-${task.id}`} className={`glass rounded-xl p-3 transition-all duration-200 ${isDone ? "opacity-40" : "hover:bg-white/[0.06]"}`}>
                         <div className="flex items-start gap-3">
-                          <div
-                            className={`w-5 h-5 flex-shrink-0 mt-0.5 rounded-md border-2 flex items-center justify-center transition-colors cursor-pointer ${isDone ? "border-primary bg-primary/20" : "border-outline-variant hover:border-primary"} ${loadingTaskIds.has(task.id) ? "opacity-50 pointer-events-none" : ""}`}
-                            onClick={() =>
-                              isManual
-                                ? handleToggleManualTask(task.id, isDone)
-                                : handleToggleTask(task.id, task.status ?? "TODO")
-                            }
-                          >
-                            {isDone && <span className="material-symbols-outlined text-primary" style={{ fontSize: "12px", fontVariationSettings: "'FILL' 1" }}>check</span>}
-                          </div>
+                          {isNotion ? (
+                            <div className={`w-5 h-5 flex-shrink-0 mt-0.5 rounded-md border-2 flex items-center justify-center ${isDone ? "border-primary bg-primary/20" : "border-outline-variant opacity-50"}`}>
+                              {isDone && <span className="material-symbols-outlined text-primary" style={{ fontSize: "12px", fontVariationSettings: "'FILL' 1" }}>check</span>}
+                            </div>
+                          ) : (
+                            <div
+                              className={`w-5 h-5 flex-shrink-0 mt-0.5 rounded-md border-2 flex items-center justify-center transition-colors cursor-pointer ${isDone ? "border-primary bg-primary/20" : "border-outline-variant hover:border-primary"} ${loadingTaskIds.has(task.id) ? "opacity-50 pointer-events-none" : ""}`}
+                              onClick={() =>
+                                isManual
+                                  ? handleToggleManualTask(task.id, isDone)
+                                  : handleToggleTask(task.id, task.status ?? "TODO")
+                              }
+                            >
+                              {isDone && <span className="material-symbols-outlined text-primary" style={{ fontSize: "12px", fontVariationSettings: "'FILL' 1" }}>check</span>}
+                            </div>
+                          )}
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
                                 <h4 className={`text-sm font-medium text-on-surface ${isDone ? "line-through" : ""} truncate`}>{task.title}</h4>
-                                <span className={`flex-shrink-0 text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-tight ${isManual ? "bg-secondary/15 text-secondary" : "bg-primary/15 text-primary"}`}>
-                                  {isManual ? "手動" : "Gmail"}
+                                <span className={`flex-shrink-0 text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-tight ${isManual ? "bg-secondary/15 text-secondary" : isNotion ? "bg-white/10 text-on-surface-variant" : "bg-primary/15 text-primary"}`}>
+                                  {isManual ? "手動" : isNotion ? "Notion" : "Gmail"}
                                 </span>
                               </div>
                               <div className="flex items-center gap-1 flex-shrink-0">
@@ -1123,7 +1167,7 @@ export function DashboardClient({
                                     <span className="material-symbols-outlined text-on-surface-variant" style={{ fontSize: "13px" }}>edit</span>
                                   </button>
                                 )}
-                                {!isManual && isDone && (
+                                {!isManual && !isNotion && isDone && (
                                   <button onClick={() => handleDeleteTask(task.id)} className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-white/10 active:scale-95 transition-all">
                                     <span className="material-symbols-outlined text-on-surface-variant" style={{ fontSize: "13px" }}>delete</span>
                                   </button>

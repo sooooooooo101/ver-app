@@ -1,0 +1,23 @@
+Retrieving project…
+Deploying gajml84460-gmailcoms-projects/ver
+{
+  "status": "error",
+  "reason": "deploy_failed",
+  "message": "ETIMEDOUT: connection timed out, read",
+  "next": [
+    {
+      "command": "vercel deploy",
+      "when": "retry deploy"
+    }
+  ]
+}
+Error: ETIMEDOUT: connection timed out, read
+╭──────────────────────────────────────────────────────────────────────────────╮
+│                                                                              │
+│                     Update available! v51.2.0 ≫ v54.1.0                      │
+│   Changelog: https://github.com/vercel/vercel/releases/tag/vercel%4054.1.0   │
+│                   Run `npm i -g vercel@latest` to update.                    │
+│                                                                              │
+│             The latest update may fix any errors that occurred.              │
+│                                                                              │
+╰──────────────────────────────────────────────────────────────────────────────╯

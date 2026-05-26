@@ -1,10 +1,17 @@
 Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
-Build passes cleanly with no TypeScript errors. The implementation is complete:
+Build passes cleanly. All three new artifacts appear in the route list.
 
-- **Combined task list**: Gmail tasks and manual tasks are merged, sorted by `createdAt` descending, and rendered together in the task section.
-- **Source badges**: Each task row shows a small "Gmail" (blue) or "手動" (teal) badge.
-- **Inline add input**: A text input + add button sits above the task list; Enter key or button click calls `POST /api/tasks/manual`.
-- **Toggle routing**: Checkbox click routes to `handleToggleManualTask` for manual tasks and `handleToggleTask` for Gmail tasks.
-- **Edit icon**: Shows on every manual task row; clicking opens the edit modal.
-- **Edit modal**: Full edit (title, description, deadline, priority) with save and delete buttons; delete uses `window.confirm` before calling `DELETE /api/tasks/manual/[id]`.
-- **Pending count**: Hero section and task header now reflect the combined total.
+Here's what was implemented:
+
+1. **`@notionhq/client` installed** (v5.22.0, which uses `dataSources.query` instead of `databases.query`)
+
+2. **`src/services/integrations/notion.ts`** — fetches from Notion via `notion.dataSources.query`, maps properties (title, status, priority, deadline, created_time) with normalization, falls back to `[]` if env vars are missing or the API throws
+
+3. **`src/app/api/integrations/notion/tasks/route.ts`** — authenticated `GET` endpoint that calls the service and returns JSON
+
+4. **`DashboardClient.tsx`** changes (strictly scoped):
+   - `CombinedTask._source` extended to include `"notion"`
+   - `notionTasks` state added with a `useEffect` that fetches `/api/integrations/notion/tasks` on mount
+   - Notion tasks merged into `combinedTasks` (sorted by `createdAt` desc)
+   - Pending count includes Notion incomplete tasks
+   - In the task list, Notion items show a static (non-interactive) checkbox, no edit/delete buttons, and a "Notion" source label
