@@ -1,0 +1,80 @@
+Retrieving project…
+Deploying gajml84460-gmailcoms-projects/ver
+Uploading [--------------------] (0.0B/12.1KB)
+Uploading [=====---------------] (3.4KB/12.1KB)
+Uploading [===========---------] (6.8KB/12.1KB)
+Uploading [================----] (9.9KB/12.1KB)
+Uploading [====================] (12.1KB/12.1KB)
+Inspect: https://vercel.com/gajml84460-gmailcoms-projects/ver/Bm2kDdMx3nNiReSnATvr3an4gMnU [3m]
+Production: https://ver-ho3pkcnk4-gajml84460-gmailcoms-projects.vercel.app [3m]
+https://ver-ho3pkcnk4-gajml84460-gmailcoms-projects.vercel.appBuilding...
+Building...
+Building: Running build in Washington, D.C., USA (East) – iad1
+Building: Build machine configuration: 2 cores, 8 GB
+Building: Retrieving list of deployment files...
+Building: Downloading 273 deployment files...
+Building: Restored build cache from previous deployment (HBCZtCYUnuhzZ8M3TfEb6fmdfSuw)
+Building: Running "vercel build"
+Building: Vercel CLI 53.3.2
+Building: Installing dependencies...
+Building: up to date in 7s
+Building: 349 packages are looking for funding
+Building: run `npm fund` for details
+Building: Detected Next.js version: 16.2.1
+Building: Running "npm run build"
+Building: > ver@0.1.0 build
+Building: > next build
+Building: ⚠ Found lockfile missing swc dependencies, run next locally to automatically patch
+Building: Applying modifyConfig from Vercel
+Building: ▲ Next.js 16.2.1 (Turbopack)
+Building: - Environments: .env.production, .env
+Building: Creating an optimized production build ...
+Building: ⚠ Found lockfile missing swc dependencies, run next locally to automatically patch
+Building: ✓ Compiled successfully in 11.8s
+Building: Running TypeScript ...
+Building: Finished TypeScript in 8.1s ...
+Building: Collecting page data using 1 worker ...
+Building: Generating static pages using 1 worker (0/21) ...
+Building: Generating static pages using 1 worker (5/21)
+Building: ⚠ Found lockfile missing swc dependencies, run next locally to automatically patch
+Building: Generating static pages using 1 worker (10/21)
+Building: Generating static pages using 1 worker (15/21)
+Building: ✓ Generating static pages using 1 worker (21/21) in 226ms
+Building: Finalizing page optimization ...
+Building: Running onBuildComplete from Vercel
+Building: Detected .env file, it is strongly recommended to use Vercel's env handling instead
+Building: Route (app)
+Building: ┌ ƒ /
+Building: ├ ○ /_not-found
+Building: ├ ƒ /api/actions
+Building: ├ ƒ /api/auth/[...nextauth]
+Building: ├ ƒ /api/chat
+Building: ├ ƒ /api/cron/sync
+Building: ├ ƒ /api/cron/ttl-cleanup
+Building: ├ ƒ /api/cron/ttl-notify
+Building: ├ ƒ /api/notifications/subscribe
+Building: ├ ƒ /api/notifications/vapid-public-key
+Building: ├ ƒ /api/sync/calendar
+Building: ├ ƒ /api/sync/emails
+Building: ├ ƒ /api/tasks
+Building: ├ ƒ /api/tasks/manual
+Building: ├ ƒ /api/tasks/manual/[id]
+Building: ├ ƒ /api/user/account
+Building: ├ ƒ /api/user/data
+Building: ├ ƒ /api/user/prompt
+Building: ├ ƒ /api/user/settings
+Building: ├ ○ /privacy
+Building: └ ○ /terms
+Building: ○  (Static)   prerendered as static content
+Building: ƒ  (Dynamic)  server-rendered on demand
+Building: Build Completed in /vercel/output [31s]
+Building: Deploying outputs...
+Building: Deployment completed
+Building: Creating build cache...
+[2K[1A[2K[GProduction: https://ver-ho3pkcnk4-gajml84460-gmailcoms-projects.vercel.app [4m]
+Completing...
+Aliased: https://ver-eight-plum.vercel.app [4m]
+
+Common next commands:
+- `vercel inspect ver-ho3pkcnk4-gajml84460-gmailcoms-projects.vercel.app --logs`
+- `vercel redeploy ver-ho3pkcnk4-gajml84460-gmailcoms-projects.vercel.app`

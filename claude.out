@@ -1,0 +1,10 @@
+Warning: no stdin data received in 3s, proceeding without it. If piping from a slow command, redirect stdin explicitly: < /dev/null to skip, or wait longer.
+Build passes cleanly with no TypeScript errors. The implementation is complete:
+
+- **Combined task list**: Gmail tasks and manual tasks are merged, sorted by `createdAt` descending, and rendered together in the task section.
+- **Source badges**: Each task row shows a small "Gmail" (blue) or "手動" (teal) badge.
+- **Inline add input**: A text input + add button sits above the task list; Enter key or button click calls `POST /api/tasks/manual`.
+- **Toggle routing**: Checkbox click routes to `handleToggleManualTask` for manual tasks and `handleToggleTask` for Gmail tasks.
+- **Edit icon**: Shows on every manual task row; clicking opens the edit modal.
+- **Edit modal**: Full edit (title, description, deadline, priority) with save and delete buttons; delete uses `window.confirm` before calling `DELETE /api/tasks/manual/[id]`.
+- **Pending count**: Hero section and task header now reflect the combined total.

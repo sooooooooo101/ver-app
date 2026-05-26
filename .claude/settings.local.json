@@ -19,7 +19,11 @@
       "Bash(npm run:*)",
       "Bash(node -e \"const z = require\\(''/Users/kobayashisoshi/Desktop/VER/node_modules/zod''\\); console.log\\(z.version || z.ZodVersion || ''no version''\\);\")",
       "Bash(npx tsc:*)",
-      "Bash(npx next:*)"
+      "Bash(npx next:*)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git commit *)",
+      "Bash(npx vercel *)"
     ]
   }
 }

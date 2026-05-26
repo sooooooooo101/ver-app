@@ -20,6 +20,30 @@ interface Proposal {
   sourceEmail?: { subject: string; sender: string } | null;
 }
 
+interface ManualTask {
+  id: string;
+  title: string;
+  description?: string | null;
+  deadline?: string | Date | null;
+  priority: "HIGH" | "MEDIUM" | "LOW";
+  completedAt?: string | Date | null;
+  createdAt: string | Date;
+  source: string;
+}
+
+interface CombinedTask {
+  _source: "gmail" | "manual";
+  id: string;
+  title: string;
+  deadline?: string | Date | null;
+  createdAt: string | Date;
+  status?: string;
+  extractedReason?: string;
+  description?: string | null;
+  priority?: "HIGH" | "MEDIUM" | "LOW";
+  completedAt?: string | Date | null;
+}
+
 interface ChatMessage {
   role: "user" | "assistant";
   content: string;
@@ -216,6 +240,17 @@ export function DashboardClient({
   const [processingIds, setProcessingIds] = useState<Set<string>>(new Set());
   const [loadingTaskIds, setLoadingTaskIds] = useState<Set<string>>(new Set());
 
+  // Manual tasks state
+  const [manualTasks, setManualTasks] = useState<ManualTask[]>([]);
+  const [newTaskTitle, setNewTaskTitle] = useState("");
+  const [isAddingTask, setIsAddingTask] = useState(false);
+  const [editingManualTask, setEditingManualTask] = useState<ManualTask | null>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [editDeadline, setEditDeadline] = useState("");
+  const [editPriority, setEditPriority] = useState<"HIGH" | "MEDIUM" | "LOW">("MEDIUM");
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+
   // Settings modal state
   const [showSettings, setShowSettings] = useState(false);
   const [customPrompt, setCustomPrompt] = useState(initialCustomPrompt ?? "");
@@ -259,6 +294,20 @@ export function DashboardClient({
     }, 400);
     return () => clearTimeout(timer);
   }, [chatMessages]);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/tasks/manual");
+        if (res.ok) {
+          const data = await res.json() as ManualTask[];
+          setManualTasks(data);
+        }
+      } catch (e) {
+        console.error("Manual task fetch error:", e);
+      }
+    })();
+  }, []);
 
   const urlBase64ToUint8Array = (base64String: string): ArrayBuffer => {
     const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
@@ -486,6 +535,118 @@ export function DashboardClient({
     }
   };
 
+  const handleAddManualTask = async (title: string) => {
+    if (!title.trim()) return;
+    setIsAddingTask(true);
+    try {
+      const res = await fetch("/api/tasks/manual", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: title.trim() }),
+      });
+      if (res.ok) {
+        const newTask = await res.json() as ManualTask;
+        setManualTasks((prev) => [newTask, ...prev]);
+        setNewTaskTitle("");
+        toast.success("タスクを追加しました。");
+      } else {
+        toast.error("タスクの追加に失敗しました。");
+      }
+    } catch {
+      toast.error("通信エラーが発生しました。");
+    } finally {
+      setIsAddingTask(false);
+    }
+  };
+
+  const handleToggleManualTask = async (taskId: string, isDone: boolean) => {
+    if (loadingTaskIds.has(taskId)) return;
+    const prevTask = manualTasks.find((t) => t.id === taskId);
+    const prevCompletedAt = prevTask?.completedAt;
+    const newCompletedAt = isDone ? null : new Date().toISOString();
+    setManualTasks((prev) =>
+      prev.map((t) => t.id === taskId ? { ...t, completedAt: newCompletedAt } : t)
+    );
+    setLoadingTaskIds((prev) => new Set(prev).add(taskId));
+    try {
+      const res = await fetch(`/api/tasks/manual/${taskId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ completedAt: newCompletedAt }),
+      });
+      if (!res.ok) {
+        setManualTasks((prev) =>
+          prev.map((t) => t.id === taskId ? { ...t, completedAt: prevCompletedAt } : t)
+        );
+        toast.error("タスクの更新に失敗しました。");
+      }
+    } catch {
+      setManualTasks((prev) =>
+        prev.map((t) => t.id === taskId ? { ...t, completedAt: prevCompletedAt } : t)
+      );
+      toast.error("通信エラーが発生しました。");
+    } finally {
+      setLoadingTaskIds((prev) => {
+        const next = new Set(prev);
+        next.delete(taskId);
+        return next;
+      });
+    }
+  };
+
+  const handleOpenEditModal = (task: ManualTask) => {
+    setEditingManualTask(task);
+    setEditTitle(task.title);
+    setEditDescription(task.description ?? "");
+    setEditDeadline(task.deadline ? new Date(task.deadline).toISOString().split("T")[0] : "");
+    setEditPriority(task.priority);
+  };
+
+  const handleSaveEditManualTask = async () => {
+    if (!editingManualTask) return;
+    setIsSavingEdit(true);
+    try {
+      const res = await fetch(`/api/tasks/manual/${editingManualTask.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: editTitle.trim(),
+          description: editDescription.trim() || null,
+          deadline: editDeadline || null,
+          priority: editPriority,
+        }),
+      });
+      if (res.ok) {
+        const updated = await res.json() as ManualTask;
+        setManualTasks((prev) => prev.map((t) => t.id === updated.id ? updated : t));
+        setEditingManualTask(null);
+        toast.success("タスクを更新しました。");
+      } else {
+        toast.error("タスクの更新に失敗しました。");
+      }
+    } catch {
+      toast.error("通信エラーが発生しました。");
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const handleDeleteManualTask = async (taskId: string) => {
+    if (!window.confirm("本当に削除しますか？")) return;
+    try {
+      const res = await fetch(`/api/tasks/manual/${taskId}`, { method: "DELETE" });
+      if (res.ok) {
+        setManualTasks((prev) => prev.filter((t) => t.id !== taskId));
+        setEditingManualTask(null);
+        toast.success("タスクを削除しました。");
+      } else {
+        toast.error("タスクの削除に失敗しました。");
+      }
+    } catch {
+      toast.error("通信エラーが発生しました。");
+    }
+  };
+
   const handleSync = async () => {
     setIsSyncing(true);
     try {
@@ -668,6 +829,29 @@ export function DashboardClient({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const highEmailCount = urgentEmails.filter((e: any) => e.priority === "HIGH").length;
 
+  const pendingManualCount = manualTasks.filter((t) => !t.completedAt).length;
+  const totalPendingCount = pendingTasks.length + pendingManualCount;
+
+  const combinedTasks: CombinedTask[] = [
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    ...tasks.map((t: any) => ({ ...t, _source: "gmail" as const })),
+    ...manualTasks.map((t) => ({
+      _source: "manual" as const,
+      id: t.id,
+      title: t.title,
+      deadline: t.deadline,
+      createdAt: t.createdAt,
+      status: t.completedAt ? "DONE" : "TODO",
+      description: t.description,
+      priority: t.priority,
+      completedAt: t.completedAt,
+    })),
+  ].sort(
+    (a, b) =>
+      new Date(b.createdAt as string).getTime() -
+      new Date(a.createdAt as string).getTime()
+  );
+
   return (
     <>
       {/* TopAppBar */}
@@ -709,7 +893,7 @@ export function DashboardClient({
             <span className="text-[#B8C3FF]">本日の業務状況を整理しました。</span>
           </h2>
           <p className="text-xs text-on-surface-variant mt-2">
-            緊急メール {urgentEmails.length} 件 ・ 未完了タスク {pendingTasks.length} 件 ・ 提案 {proposals.length} 件
+            緊急メール {urgentEmails.length} 件 ・ 未完了タスク {totalPendingCount} 件 ・ 提案 {proposals.length} 件
           </p>
         </section>
 
@@ -872,35 +1056,82 @@ export function DashboardClient({
                   <span className="material-symbols-outlined text-primary text-sm" style={{ fontVariationSettings: "'FILL' 1" }}>task_alt</span>
                   <h2 className="text-sm font-bold uppercase tracking-widest text-on-surface-variant">重要タスク</h2>
                 </div>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-primary/10 text-primary">{pendingTasks.length} 件</span>
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-primary/10 text-primary">{totalPendingCount} 件</span>
               </div>
+
+              {/* 手動タスク追加インライン入力 */}
+              <div className="flex items-center gap-2">
+                <input
+                  type="text"
+                  className="flex-1 bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/40 focus:outline-none focus:border-primary/50 transition-colors"
+                  placeholder="タスクを追加..."
+                  value={newTaskTitle}
+                  onChange={(e) => setNewTaskTitle(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") handleAddManualTask(newTaskTitle);
+                  }}
+                  disabled={isAddingTask}
+                />
+                <button
+                  onClick={() => handleAddManualTask(newTaskTitle)}
+                  disabled={isAddingTask || !newTaskTitle.trim()}
+                  className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center hover:bg-primary/30 active:scale-95 transition-all disabled:opacity-40"
+                  title="タスクを追加"
+                >
+                  <span className="material-symbols-outlined text-primary" style={{ fontSize: "16px" }}>add</span>
+                </button>
+              </div>
+
               <div className="space-y-2">
-                {tasks.length === 0 ? (
+                {combinedTasks.length === 0 ? (
                   <div className="glass rounded-2xl p-4 text-center text-xs text-on-surface-variant/60">タスクはありません</div>
                 ) : (
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  tasks.map((task: any) => {
+                  combinedTasks.map((task) => {
                     const isDone = task.status === "DONE";
+                    const isManual = task._source === "manual";
                     return (
-                      <div key={task.id} className={`glass rounded-xl p-3 transition-all duration-200 ${isDone ? "opacity-40" : "hover:bg-white/[0.06]"}`}>
+                      <div key={`${task._source}-${task.id}`} className={`glass rounded-xl p-3 transition-all duration-200 ${isDone ? "opacity-40" : "hover:bg-white/[0.06]"}`}>
                         <div className="flex items-start gap-3">
                           <div
-                            className={`w-5 h-5 flex-shrink-0 mt-0.5 rounded-md border-2 flex items-center justify-center transition-colors cursor-pointer ${isDone ? "border-primary bg-primary/20" : "border-outline-variant hover:border-primary"}`}
-                            onClick={() => handleToggleTask(task.id, task.status)}
+                            className={`w-5 h-5 flex-shrink-0 mt-0.5 rounded-md border-2 flex items-center justify-center transition-colors cursor-pointer ${isDone ? "border-primary bg-primary/20" : "border-outline-variant hover:border-primary"} ${loadingTaskIds.has(task.id) ? "opacity-50 pointer-events-none" : ""}`}
+                            onClick={() =>
+                              isManual
+                                ? handleToggleManualTask(task.id, isDone)
+                                : handleToggleTask(task.id, task.status ?? "TODO")
+                            }
                           >
                             {isDone && <span className="material-symbols-outlined text-primary" style={{ fontSize: "12px", fontVariationSettings: "'FILL' 1" }}>check</span>}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-2">
-                              <h4 className={`text-sm font-medium text-on-surface ${isDone ? "line-through" : ""} truncate`}>{task.title}</h4>
-                              {isDone && (
-                                <button onClick={() => handleDeleteTask(task.id)} className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-white/10 active:scale-95 transition-all flex-shrink-0">
-                                  <span className="material-symbols-outlined text-on-surface-variant" style={{ fontSize: "13px" }}>delete</span>
-                                </button>
-                              )}
+                              <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
+                                <h4 className={`text-sm font-medium text-on-surface ${isDone ? "line-through" : ""} truncate`}>{task.title}</h4>
+                                <span className={`flex-shrink-0 text-[9px] px-1.5 py-0.5 rounded font-bold uppercase tracking-tight ${isManual ? "bg-secondary/15 text-secondary" : "bg-primary/15 text-primary"}`}>
+                                  {isManual ? "手動" : "Gmail"}
+                                </span>
+                              </div>
+                              <div className="flex items-center gap-1 flex-shrink-0">
+                                {isManual && (
+                                  <button
+                                    onClick={() => {
+                                      const mt = manualTasks.find((t) => t.id === task.id);
+                                      if (mt) handleOpenEditModal(mt);
+                                    }}
+                                    className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-white/10 active:scale-95 transition-all"
+                                    title="編集"
+                                  >
+                                    <span className="material-symbols-outlined text-on-surface-variant" style={{ fontSize: "13px" }}>edit</span>
+                                  </button>
+                                )}
+                                {!isManual && isDone && (
+                                  <button onClick={() => handleDeleteTask(task.id)} className="w-6 h-6 rounded-md flex items-center justify-center hover:bg-white/10 active:scale-95 transition-all">
+                                    <span className="material-symbols-outlined text-on-surface-variant" style={{ fontSize: "13px" }}>delete</span>
+                                  </button>
+                                )}
+                              </div>
                             </div>
-                            <p className="text-[10px] text-on-surface-variant">{task.deadline ? new Date(task.deadline).toLocaleDateString("ja-JP") : "期限なし"}</p>
-                            {/* AI抽出理由 */}
+                            <p className="text-[10px] text-on-surface-variant">{task.deadline ? new Date(task.deadline as string).toLocaleDateString("ja-JP") : "期限なし"}</p>
+                            {/* AI抽出理由 (Gmailタスクのみ) */}
                             {task.extractedReason && !isDone && (
                               <div className="mt-1.5 flex items-start gap-1 bg-secondary/5 border border-secondary/15 rounded-lg px-2 py-1">
                                 <span className="material-symbols-outlined text-secondary/70 text-[11px] mt-0.5 flex-shrink-0" style={{ fontVariationSettings: "'FILL' 1" }}>psychology</span>
@@ -1021,6 +1252,86 @@ export function DashboardClient({
       {/* Ambient Glows */}
       <div className="fixed bottom-40 right-[-10%] w-64 h-64 bg-secondary/5 blur-[120px] rounded-full -z-10 pointer-events-none"></div>
       <div className="fixed top-20 left-[-5%] w-48 h-48 bg-primary/5 blur-[100px] rounded-full -z-10 pointer-events-none"></div>
+
+      {/* Manual Task Edit Modal */}
+      {editingManualTask && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm" onClick={() => setEditingManualTask(null)}>
+          <div className="glass rounded-3xl p-6 w-full max-w-md space-y-4 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold text-on-surface tracking-tight">タスクを編集</h2>
+              <button onClick={() => setEditingManualTask(null)} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors">
+                <span className="material-symbols-outlined text-on-surface-variant text-sm">close</span>
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/60 block mb-1">タイトル</label>
+                <input
+                  type="text"
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary/50 transition-colors"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/60 block mb-1">詳細</label>
+                <textarea
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary/50 transition-colors resize-none h-20"
+                  value={editDescription}
+                  onChange={(e) => setEditDescription(e.target.value)}
+                  placeholder="詳細を入力..."
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/60 block mb-1">期限</label>
+                  <input
+                    type="date"
+                    className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary/50 transition-colors"
+                    value={editDeadline}
+                    onChange={(e) => setEditDeadline(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label className="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant/60 block mb-1">優先度</label>
+                  <select
+                    className="w-full bg-[#131313] border border-white/10 rounded-xl px-3 py-2 text-sm text-on-surface focus:outline-none focus:border-primary/50 transition-colors"
+                    value={editPriority}
+                    onChange={(e) => setEditPriority(e.target.value as "HIGH" | "MEDIUM" | "LOW")}
+                  >
+                    <option value="HIGH">高</option>
+                    <option value="MEDIUM">中</option>
+                    <option value="LOW">低</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <button
+                onClick={() => handleDeleteManualTask(editingManualTask.id)}
+                className="h-11 px-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-sm font-medium hover:bg-red-500/20 transition-colors"
+              >
+                削除
+              </button>
+              <button
+                onClick={() => setEditingManualTask(null)}
+                className="flex-1 h-11 rounded-xl bg-white/5 border border-white/10 text-on-surface-variant font-medium text-sm hover:bg-white/10 transition-colors"
+              >
+                キャンセル
+              </button>
+              <button
+                onClick={handleSaveEditManualTask}
+                disabled={isSavingEdit || !editTitle.trim()}
+                className="flex-1 h-11 rounded-xl bg-gradient-to-r from-primary to-secondary text-[#002388] font-bold text-sm hover:opacity-90 active:scale-95 transition-all disabled:opacity-50"
+              >
+                {isSavingEdit ? "保存中..." : "保存する"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Settings Modal */}
       {showSettings && (
