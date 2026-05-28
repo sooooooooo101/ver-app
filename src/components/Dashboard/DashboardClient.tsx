@@ -301,45 +301,52 @@ export function DashboardClient({
   useEffect(() => {
     (async () => {
       try {
-        const res = await fetch("/api/tasks/manual");
-        if (res.ok) {
-          const data = await res.json() as ManualTask[];
-          setManualTasks(data);
-        }
-      } catch (e) {
-        console.error("Manual task fetch error:", e);
-      }
-    })();
-  }, []);
+        const res = await fetch("/api/agents/secretary/tasks");
+        if (!res.ok) return;
+        const data = await res.json() as Array<{
+          id: string;
+          source: "gmail" | "manual" | "notion";
+          title: string;
+          description: string | null;
+          deadline: string | null;
+          priority: "LOW" | "MEDIUM" | "HIGH" | "URGENT" | null;
+          isCompleted: boolean;
+          createdAt: string;
+          externalUrl: string | null;
+          metadata: Record<string, unknown>;
+        }>;
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const res = await fetch("/api/integrations/notion/tasks");
-        if (res.ok) {
-          const data = await res.json() as Array<{
-            id: string;
-            title: string;
-            deadline: string | null;
-            createdAt: string;
-            status: "TODO" | "DONE";
-            priority: "HIGH" | "MEDIUM" | "LOW";
-          }>;
-          setNotionTasks(
-            data.map((t) => ({
+        setManualTasks(
+          data
+            .filter((t) => t.source === "manual")
+            .map((t) => ({
+              id: t.id.replace("manual-", ""),
+              title: t.title,
+              description: t.description,
+              deadline: t.deadline,
+              priority: (t.priority ?? "MEDIUM") as "HIGH" | "MEDIUM" | "LOW",
+              completedAt: (t.metadata.completedAt as string | null | undefined) ?? null,
+              createdAt: t.createdAt,
+              source: "manual",
+            }))
+        );
+
+        setNotionTasks(
+          data
+            .filter((t) => t.source === "notion")
+            .map((t) => ({
               _source: "notion" as const,
-              id: t.id,
+              id: t.id.replace("notion-", ""),
               title: t.title,
               deadline: t.deadline,
               createdAt: t.createdAt,
-              status: t.status,
-              priority: t.priority,
-              completedAt: t.status === "DONE" ? t.createdAt : null,
+              status: t.isCompleted ? ("DONE" as const) : ("TODO" as const),
+              priority: (t.priority ?? "MEDIUM") as "HIGH" | "MEDIUM" | "LOW",
+              completedAt: t.isCompleted ? t.createdAt : null,
             }))
-          );
-        }
+        );
       } catch (e) {
-        console.error("Notion task fetch error:", e);
+        console.error("Secretary tasks fetch error:", e);
       }
     })();
   }, []);
