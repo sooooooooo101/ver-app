@@ -53,6 +53,15 @@ deploy.log
 vercel-deploy.log
 vercel-deploy.pid
 vercel_deploy_log*.txt
+vercel_deploy_*.log
+vercel_deploy*.log
+vercel_deploy[0-9]*.log
+
+# Claude agent output logs
+claude.log
+claude.out
+claude_out.log
+run_claude.sh
 
 # Cloudflare Workers (not used, project deploys to Vercel)
 .wrangler/
